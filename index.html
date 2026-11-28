@@ -36,6 +36,7 @@ header .t small{color:var(--sub);font-size:11px}
 .dots span{display:inline-block;width:7px;height:7px;margin:0 2px;background:#bbb;border-radius:50%;animation:b 1s infinite}
 .dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
 @keyframes b{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.bub a{color:#0b61d8;text-decoration:underline;word-break:break-all}
 .quick{display:flex;gap:6px;overflow-x:auto;padding:6px 10px}
 .quick button{flex:none;border:1px solid #fff;background:rgba(255,255,255,.9);border-radius:16px;padding:6px 12px;font-size:13px;cursor:pointer;color:#333}
 #stamps{display:none;background:#fff;border-top:1px solid var(--line);padding:10px;grid-template-columns:repeat(4,1fr);gap:8px;max-height:210px;overflow-y:auto}
@@ -124,7 +125,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 const K=window.KNOWLEDGE||{bot:"スマホ友だち",intro:"",tips:[],qa:[]};
 const QA=K.qa,BOT={bot:K.bot,intro:K.intro};
 
-let S=store.get("s",{user:"",tipOn:true,lastTip:""});
+let S=store.get("s",{user:"",tipOn:true,lastTip:"",newsSeen:0});
 let LOG=store.get("log",[]);
 const save=()=>{store.set("s",S);store.set("log",LOG)};
 const fill=t=>String(t).replaceAll("{name}",S.user||"きみ").replaceAll("{bot}",BOT.bot);
@@ -141,12 +142,13 @@ $("#stamps").innerHTML=STAMPS.map((_,i)=>`<button data-st="${i}">${stampSVG(i)}<
 const fmtT=t=>{const d=new Date(t);return d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")};
 const fmtD=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}（${"日月火水木金土"[d.getDay()]}）`};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const linkify=s=>esc(s).replace(/https?:\/\/[A-Za-z0-9\-._~:\/?#@!$&'()*+,;=%]+/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
 const avatar=()=>`<div class="av">${esc((BOT.bot||"友").charAt(0))}</div>`;
 function render(){
  let day="",h="";
  for(const m of LOG){
   const d=fmtD(m.t);if(d!==day){h+=`<div class="date">${d}</div>`;day=d}
-  const body=m.stamp!=null?stampSVG(m.stamp):`<div class="bub">${esc(m.text)}</div>`;
+  const body=m.stamp!=null?stampSVG(m.stamp):`<div class="bub">${linkify(m.text)}</div>`;
   h+=m.from==="me"?`<div class="row me"><div class="meta">${m.read?"既読<br>":""}${fmtT(m.t)}</div>${body}</div>`:`<div class="row bot">${avatar()}${body}<div class="meta">${fmtT(m.t)}</div></div>`;
  }
  $("#log").innerHTML=h;
@@ -160,6 +162,14 @@ function pushMsg(m){LOG.push({t:Date.now(),...m});if(LOG.length>500)LOG=LOG.slic
 function notify(body){
  if(!("Notification" in window)||Notification.permission!=="granted"||!document.hidden)return;
  try{new Notification(BOT.bot,{body:body.slice(0,120)})}catch(e){}
+}
+
+/* お知らせ（管理者が knowledge.js に書いたもの） */
+function showNews(){
+ const items=(K.news||[]).filter(n=>n.t>(S.newsSeen||0)).sort((a,b)=>a.t-b.t).slice(-5);
+ if(!items.length)return;
+ for(const n of items){const text=fill("【お知らせ】\n"+n.text);LOG.push({t:Date.now(),from:"bot",text});S.newsSeen=Math.max(S.newsSeen||0,n.t);notify(text)}
+ save();render();
 }
 
 /* 返信 */
@@ -242,13 +252,13 @@ function greet(){
 }
 $("#wGo").onclick=()=>{
  const n=$("#wName").value.trim();if(!n){$("#wName").focus();return}
- S.user=n;save();$("#welcome").classList.remove("open");greet();
+ S.user=n;save();$("#welcome").classList.remove("open");greet();setTimeout(showNews,2600);
  setTimeout(()=>pushMsg({from:"bot",text:fill("右上の「設定」で通知をオンにすると、お知らせに気づけるよ")}),1800);
 };
 $("#wName").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)$("#wGo").click()});
 render();
 if(!S.user)$("#welcome").classList.add("open");
-else if(!LOG.length)greet();
+else{if(!LOG.length)greet();showNews()}
 </script>
 
 </body>
