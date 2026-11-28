@@ -1,8 +1,8 @@
 window.KNOWLEDGE = {
  "news": [
   {
-   "t": 1795838796299,
-   "text": "{name}、お知らせ機能のテストだよ。下のリンクが押せるか試してみてね\nhttps://is.gd/sumaho_tomodachi"
+   "t": 1795839095966,
+   "text": "{name}、お知らせ機能のテストだよ。下のリンクが開くか試してみてね\nhttps://biblereality.jp/e/135/"
   }
  ],
  "bot": "スマホ友だち",
