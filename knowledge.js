@@ -1,5 +1,10 @@
 window.KNOWLEDGE = {
- "news": [],
+ "news": [
+  {
+   "t": 1795838796299,
+   "text": "{name}、お知らせ機能のテストだよ。下のリンクが押せるか試してみてね\nhttps://is.gd/sumaho_tomodachi"
+  }
+ ],
  "bot": "スマホ友だち",
  "intro": "スマホのこと、なんでも気軽に聞いてね。友だちみたいに答えるよ。",
  "tips": [
